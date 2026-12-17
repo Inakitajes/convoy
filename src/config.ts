@@ -356,12 +356,12 @@ version: 1
 #       vercel: vercel/zai/glm-5.2
 
 defaults:
-  # model: openai/gpt-5.6-terra#xhigh # optional: uncomment to force every agent unless a step/agent overrides it
+  # model: openai/gpt-6.1-terra#xhigh # optional: uncomment to force every agent unless a step/agent overrides it
   # maxConcurrentAgents: 30 # optional: cap agents running at once within a parallel group
   # baseRef: main # optional: when unset, convoy auto-detects (origin default branch, else main/master/develop/trunk, else current branch)
   # pipeline: full-cycle
-  # branchNameModel: openrouter/deepseek/deepseek-v4.1-flash # optional: model that names worktree branches
-  # commitMessageModel: openai/gpt-5.6-luna # optional: model that writes the conventional commit message for automatic run compaction and close's squash-merge commit
+  # branchNameModel: openrouter/deepseek/deepseek-v4.1-flash-1214 # optional: model that names worktree branches
+  # commitMessageModel: openai/gpt-6-luna # optional: model that writes the conventional commit message for automatic run compaction and close's squash-merge commit
   # worktree: true # optional: force a fresh branch + worktree for every run; false always runs in the current tree. Unset decides per branch: isolate on a trunk (main/master/develop/trunk or the detected base), run in place on any other branch
   # worktreeLocation: ~/dev/worktrees/{repo}/{branch} # optional: where isolated worktrees are created ({repo}/{branch} placeholders, ~ = home; the branch slug is appended when {branch} is missing). A marker in the repo's AGENTS.md/README.md outranks this; unusable locations fall back to ~/.convoy/worktrees
   # prdHistory: true # optional: store a git-ignored copy of each run's prompt in .convoy/prd-history; false disables history writes and scope attachments
@@ -402,14 +402,14 @@ defaults:
 # agents:
 #   implementer:
 #     description: Implements the feature described in the PRD respecting repo patterns
-#     model: openai/gpt-5.6-terra#xhigh
+#     model: openai/gpt-6.1-terra#xhigh
 #   design-polisher:
 #     description: Polishes new UI following the repo's design system, without redesigning
-#     model: openrouter/x-ai/grok-4.6#high
+#     model: openrouter/x-ai/grok-4.7#high
 #     temperature: 0.2
 #   api-reviewer:
 #     description: Reviews API consistency
-#     model: openai/gpt-5.6-terra#xhigh
+#     model: openai/gpt-6.1-terra#xhigh
 
 # Convoy ships these pipelines built in; pick one with -p/--pipeline without redeclaring it here:
 #   full-cycle           the default: advised implementation, then a verified quality loop to 90/100
@@ -429,7 +429,7 @@ defaults:
 # The \`implement\` pipeline is inlined below as an editable starting point; redefining a name here overrides the built-in.
 pipelines:
   implement:
-    description: Advised implementation on DeepSeek V4.1 Flash consulting Astra 6, then pattern/security audits, design polish, tests, and a one-page run recap
+    description: Advised implementation on DeepSeek V4.1 Flash consulting Astra 6.3, then pattern/security audits, design polish, tests, and a one-page run recap
     # defaultPrompt and suggestedPrompts are optional. A defaultPrompt is used
     # when the pipeline runs without an explicit prompt — the launcher prefills
     # its field and \`convoy -p <pipeline>\` falls back to it — and the

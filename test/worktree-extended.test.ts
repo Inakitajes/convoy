@@ -21,7 +21,7 @@ describe("defaultBranchNameModel", () => {
   })
 
   test("is set to the expected default model", () => {
-    expect(defaultBranchNameModel).toBe("openrouter/deepseek/deepseek-v4.1-flash")
+    expect(defaultBranchNameModel).toBe("openrouter/deepseek/deepseek-v4.1-flash-1214")
   })
 })
 

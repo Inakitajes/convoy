@@ -3,36 +3,31 @@ import { qualifiedRunnerOf } from "./runners/descriptors"
 import { defaultGoalMaxIterations, defaultGoalPlateau } from "./quality-score"
 import type { AgentSpec, AgentStep, DeliverableContract, HumanStep, Pipeline, ResolvedGoalPlan, ResolvedPipelineFragment, Step, StepRunner } from "./types"
 
-export const defaultGptModel = "openai/gpt-5.6-terra"
+export const defaultGptModel = "openai/gpt-6.1-terra"
 export const defaultGptVariant = "xhigh"
-export const defaultOpusModel = "anthropic/claude-opus-5"
+export const defaultOpusModel = "anthropic/claude-opus-5-5"
 
 const fallbackModel = `${defaultGptModel}#${defaultGptVariant}`
 
-/** GLM 5.3 with reasoning raised: the advisors, scorer legs, and hunter audit tracks. */
-const glm53HighModel = "openrouter/z-ai/glm-5.3#high"
+/** GLM 5.4 with reasoning raised: the advisors, scorer legs, and hunter audit tracks. */
+const glm54HighModel = "openrouter/z-ai/glm-5.4#high"
 /** Opus reached through OpenRouter for shared agent defaults and hunter audits. */
-const opusViaOpenRouter = "openrouter/anthropic/claude-opus-5"
-/** Grok 4.6 high: the ship scoring, plus one hunter audit track. */
-const grokModel = "openrouter/x-ai/grok-4.6#high"
-const kimiModel = "openrouter/moonshotai/kimi-k3"
-/** DeepSeek V4.1 Flash on OpenRouter: the writer for `implement`, review's report, and the goal fixers. */
-const deepseekModel = "openrouter/deepseek/deepseek-v4.1-flash"
-/** DeepSeek V4.1 Flash on OpenRouter with reasoning raised: used for writing, flash audits and run recaps. */
+const opusViaOpenRouter = "openrouter/anthropic/claude-opus-5.5"
+/** Grok 4.7 high: the ship scoring, plus one hunter audit track. */
+const grokModel = "openrouter/x-ai/grok-4.7#high"
+const kimiModel = "openrouter/moonshotai/kimi-k3.1-pro"
+/** DeepSeek V4.1 Flash 1214 (the December 14 refresh) on OpenRouter: the writer for `implement`, review's scoping, audit and report leg, and the goal fixers. */
+const deepseekModel = "openrouter/deepseek/deepseek-v4.1-flash-1214"
+/** DeepSeek V4.1 Flash 1214 on OpenRouter with reasoning raised: used for writing, flash audits and run recaps. */
 const deepseekHighModel = `${deepseekModel}#high`
-/** DeepSeek V4.1 Flash 1017 (the October 17 refresh): review's scoping, audit, and report leg. */
-const deepseek1017Model = "openrouter/deepseek/deepseek-v4.1-flash-1017"
-const deepseek1017HighModel = `${deepseek1017Model}#high`
-/** GPT 5.6 Sol: the hunter pipeline's consensus reporter at xhigh. */
-const solModel = "openai/gpt-5.6-sol"
+/** GPT 6.2 Sol: review's OpenAI audit and scorer legs, and the hunter pipeline's consensus reporter at xhigh. */
+const solModel = "openai/gpt-6.2-sol"
+const solHighModel = `${solModel}#high`
 const solXhighModel = `${solModel}#xhigh`
-/** GPT 6.1 Sol: near-Astra quality at a fifth of the price; review's OpenAI audit and scorer legs. */
-const sol61HighModel = "openai/gpt-6.1-sol#high"
-const sol61XhighModel = "openai/gpt-6.1-sol#xhigh"
 /** GLM 5.3 Flash with reasoning raised: the security and design model for the implementation pipelines. */
 const glm53FlashHighModel = "openrouter/z-ai/glm-5.3-flash#high"
-/** GPT 6 Astra at extra high: the advisor the goal pipelines and the fixer consult where Grok or Sol used to advise. */
-const astraXhighModel = "openai/gpt-6-astra#xhigh"
+/** GPT 6.3 Astra at extra high: the advisor the goal pipelines and the fixer consult where Grok or Sol used to advise. */
+const astraXhighModel = "openai/gpt-6.3-astra#xhigh"
 
 // Per-step models the built-in `implement` pipeline pins. Exported so `convoy init`'s
 // inlined copy of that pipeline stays in sync with the built-in it claims to mirror.
@@ -473,7 +468,7 @@ export const builtInPipelines: Record<string, PipelineSpec> = {
   // Implementation follows the same model choices as full-cycle, but closes
   // with a recap instead of running the quality loop. Only the writer is advised.
   implement: {
-    description: "Advised implementation on DeepSeek V4.1 Flash consulting Astra 6, then pattern/security audits, design polish, tests, and a one-page run recap",
+    description: "Advised implementation on DeepSeek V4.1 Flash consulting Astra 6.3, then pattern/security audits, design polish, tests, and a one-page run recap",
     steps: [
       { agent: "implementer", model: defaultImplementerModel, advisor: defaultImplementAdvisorModel, reports: "none" },
       { agent: "patterns", model: defaultImplementAuditModel, advisor: false },
@@ -486,13 +481,13 @@ export const builtInPipelines: Record<string, PipelineSpec> = {
   // The default combines implementation with a terminal, independently scored goal loop.
   "full-cycle": {
     description:
-      "Implement with DeepSeek V4.1 Flash and GLM 5.3 Flash, advised by Astra 6 and GLM 5.3, then measure with Grok and GLM and a verified GLM consensus; fix gaps up to five times to reach 90/100.",
+      "Implement with DeepSeek V4.1 Flash and GLM 5.3 Flash, advised by Astra 6.3 and GLM 5.4, then measure with Grok and GLM and a verified GLM consensus; fix gaps up to five times to reach 90/100.",
     steps: [
       { agent: "implementer", model: deepseekHighModel, advisor: astraXhighModel, reports: "none" },
-      { agent: "patterns", model: deepseekHighModel, advisor: glm53HighModel },
-      { agent: "security", model: glm53FlashHighModel, advisor: glm53HighModel },
+      { agent: "patterns", model: deepseekHighModel, advisor: glm54HighModel },
+      { agent: "security", model: glm53FlashHighModel, advisor: glm54HighModel },
       { agent: "design", model: glm53FlashHighModel, advisor: astraXhighModel },
-      { agent: "tests", model: deepseekHighModel, advisor: glm53HighModel, reports: "none" },
+      { agent: "tests", model: deepseekHighModel, advisor: glm54HighModel, reports: "none" },
       {
         goal: {
           target: 90,
@@ -500,7 +495,7 @@ export const builtInPipelines: Record<string, PipelineSpec> = {
           improve: {
             briefStep: "fix",
             steps: [
-              // The directed fixer, on DeepSeek V4.1 Flash advised by Astra 6 (extra
+              // The directed fixer, on DeepSeek V4.1 Flash advised by Astra 6.3 (extra
               // high). It alone receives the score brief (by step name). diff:
               // true is load-bearing: as the fragment's first step it would
               // otherwise default to no diff.
@@ -513,15 +508,15 @@ export const builtInPipelines: Record<string, PipelineSpec> = {
                 parallel: [
                   // The scorers stay blind to any previous round: no reports at
                   // all, but the original PRD via prdHistory and the current
-                  // diff for the rubric's `prd` dimension. Kept as-is (Grok 4.6
-                  // + GLM 5.3 high).
-                  { agent: "quality-scorer", name: "score", models: [grokModel, glm53HighModel], reports: "none", diff: true, prdHistory: true },
+                  // diff for the rubric's `prd` dimension. Kept as-is (Grok 4.7
+                  // + GLM 5.4 high).
+                  { agent: "quality-scorer", name: "score", models: [grokModel, glm54HighModel], reports: "none", diff: true, prdHistory: true },
                 ],
               },
               // The consensus sees only the fresh scorer reports, never the
               // fixer's, so its measurement cannot anchor on the number it is
               // reconciling.
-              { agent: "quality-score-report", name: "score-report", model: glm53HighModel, reports: ["score"], verify: true, diff: true, prdHistory: true },
+              { agent: "quality-score-report", name: "score-report", model: glm54HighModel, reports: ["score"], verify: true, diff: true, prdHistory: true },
             ],
           },
         },
@@ -532,25 +527,25 @@ export const builtInPipelines: Record<string, PipelineSpec> = {
   // track, then independent scoring across OpenAI and GLM.
   review: {
     description:
-      "Report-only PR review: scope, parallel audits (DeepSeek V4.1 Flash 1017 + GPT-6.1 Sol) and report on DeepSeek 1017; the scoring uses GPT-6.1 Sol xhigh + GLM 5.3 high and the score consensus stays on GLM 5.3 high. Makes no changes.",
+      "Report-only PR review: scope, parallel audits (DeepSeek V4.1 Flash 1214 + GPT-6.2 Sol) and report on DeepSeek 1214; the scoring uses GPT-6.2 Sol xhigh + GLM 5.4 high and the score consensus stays on GLM 5.4 high. Makes no changes.",
     defaultPrompt: "Review the current branch against its base and report prioritized findings with a verified quality score.",
     suggestedPrompts: ["Review the open PR for this branch", "Review only the last commit's diff"],
     steps: [
-      { agent: "review-scope", name: "scope", model: deepseek1017HighModel, reports: "none", diff: true, verify: true, prdHistory: true },
+      { agent: "review-scope", name: "scope", model: deepseekHighModel, reports: "none", diff: true, verify: true, prdHistory: true },
       {
         parallel: [
-          { agent: "clean-code-auditor", name: "clean-code", models: [deepseek1017HighModel, sol61HighModel], reports: ["scope"] },
-          { agent: "security-reviewer", name: "security", models: [deepseek1017HighModel, sol61HighModel], reports: ["scope"] },
-          { agent: "bug-auditor", name: "bugs", models: [deepseek1017HighModel, sol61HighModel], reports: ["scope"] },
+          { agent: "clean-code-auditor", name: "clean-code", models: [deepseekHighModel, solHighModel], reports: ["scope"] },
+          { agent: "security-reviewer", name: "security", models: [deepseekHighModel, solHighModel], reports: ["scope"] },
+          { agent: "bug-auditor", name: "bugs", models: [deepseekHighModel, solHighModel], reports: ["scope"] },
         ],
       },
-      { agent: "review-report", name: "report", model: deepseek1017HighModel, reports: "all" },
+      { agent: "review-report", name: "report", model: deepseekHighModel, reports: "all" },
       {
         parallel: [
-          { agent: "quality-scorer", name: "score", models: [sol61XhighModel, glm53HighModel], reports: "all", prdHistory: true },
+          { agent: "quality-scorer", name: "score", models: [solXhighModel, glm54HighModel], reports: "all", prdHistory: true },
         ],
       },
-      { agent: "quality-score-report", name: "score-report", model: glm53HighModel, reports: "all", verify: true, prdHistory: true },
+      { agent: "quality-score-report", name: "score-report", model: glm54HighModel, reports: "all", verify: true, prdHistory: true },
     ],
   },
   // Claude-only preset: every step runs the local `claude` CLI on subscription
@@ -656,7 +651,7 @@ export const builtInPipelines: Record<string, PipelineSpec> = {
       { agent: "review-report", name: "report", model: deepseekHighModel, reports: "all" },
       // Audit-then-apply: the adversary validates the findings and produces the
       // correction plan; the fixer is the only prefix phase that writes.
-      { agent: "review-adversary", name: "triage", model: glm53HighModel, reports: "all", diff: true },
+      { agent: "review-adversary", name: "triage", model: glm54HighModel, reports: "all", diff: true },
       { agent: "review-fixer", name: "fixes", model: deepseekHighModel, advisor: astraXhighModel, reports: ["triage"], diff: true },
       // The recap the PR body reads; read-only and extractive by contract.
       { agent: "run-report", name: "run-report", model: defaultRunReportModel, advisor: false, reports: "all", diff: false },
@@ -684,7 +679,7 @@ export const builtInPipelines: Record<string, PipelineSpec> = {
                   // history). They still get the original PRD via prdHistory
                   // and the current diff: the rubric's `prd` dimension (30% of
                   // the score) cannot be graded without them.
-                  { agent: "quality-scorer", name: "score", models: [grokModel, glm53HighModel], reports: "none", diff: true, prdHistory: true },
+                  { agent: "quality-scorer", name: "score", models: [grokModel, glm54HighModel], reports: "none", diff: true, prdHistory: true },
                 ],
               },
               // The consensus sees only the fresh scorer reports, never the
@@ -692,7 +687,7 @@ export const builtInPipelines: Record<string, PipelineSpec> = {
               // reconciling; the original PRD is attached so disagreements on
               // the `prd` dimension can be judged against the actual
               // requirements.
-              { agent: "quality-score-report", name: "score-report", model: glm53HighModel, reports: ["score"], verify: true, diff: true, prdHistory: true },
+              { agent: "quality-score-report", name: "score-report", model: glm54HighModel, reports: ["score"], verify: true, diff: true, prdHistory: true },
             ],
           },
         },
@@ -702,7 +697,7 @@ export const builtInPipelines: Record<string, PipelineSpec> = {
   // The follow-up to a report-only run: feed it the findings (as the prompt or an
   // attachment) and every one of them ends with a traceable verdict. The three
   // working phases carry the cost; the reporter only re-reads reports that already
-  // exist, so it runs on the cheapest GPT 5.6 rather than the most capable model.
+  // exist, so it runs on GPT 6.1 Terra rather than the most capable model.
   // The two phases that write get an advisor, because both make a judgement call
   // that is expensive to get wrong and cheap to check: whether a finding is
   // genuinely reproducible, and how small the fix can be. Validation runs
@@ -732,7 +727,7 @@ export const builtInPipelines: Record<string, PipelineSpec> = {
 function hunterMaxTracks(): AgentStepSpec[] {
   return hunterTracks.map((track) => ({
     agent: `hunter-${track}`,
-    models: [fallbackModel, opusViaOpenRouter, glm53HighModel, kimiModel, grokModel],
+    models: [fallbackModel, opusViaOpenRouter, glm54HighModel, kimiModel, grokModel],
     reports: "none",
     diff: true,
   }))
