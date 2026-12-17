@@ -49,9 +49,12 @@ const realConnectOpencode = actualOpencode.connectOpencode
 
 let harnessMockActive = false
 
+// The mock is process-global under bun:test, so files loaded after this one
+// reach the real client through it: forward every argument, the per-boot
+// password included, or their authenticated V2 servers answer Unauthorized.
 mock.module("../src/opencode", () => ({
   ...actualOpencode,
-  connectOpencode: (url: string) => (harnessMockActive ? fakeClient : realConnectOpencode(url)),
+  connectOpencode: (...args: Parameters<typeof realConnectOpencode>) => (harnessMockActive ? fakeClient : realConnectOpencode(...args)),
 }))
 
 const { authoringClientArgv, openConversationExternal, openConversationForeground, sessionActivity } = await import(
