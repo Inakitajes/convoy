@@ -31,7 +31,7 @@ Every step names an **agent**: a built-in one, or a project agent the user confi
   runner: codex               # who executes it: opencode (default), claude-code, or codex
   model: openai/gpt-5.5#high  # provider/model[#variant], executed by the step's runner (see "Runners and models")
   models: [model-a, model-b]  # instead of model: run the step once per model (forced read-only), reports bugs__<model-slug>.md
-  advisor: openai/gpt-6-astra#xhigh   # a stronger model consulted at decision points; false opts out of a default
+  advisor: openai/gpt-6.3-astra#xhigh   # a stronger model consulted at decision points; false opts out of a default
   reports: previous           # which earlier reports to attach: previous (default) | all | none | [step, ...]
   diff: true                  # attach the cumulative diff against the base (default: every step but the first)
   verify: true                # read-only step may still run tests/lint/typecheck through bash
@@ -61,7 +61,7 @@ A runner never translates a model it can't execute: an `anthropic/*` model on a 
       name: security
     - agent: bug-auditor
       name: bugs
-      models: [openrouter/deepseek/deepseek-v4.1-flash-1017#high, openai/gpt-6.1-sol#high]
+      models: [openrouter/deepseek/deepseek-v4.1-flash-1214#high, openai/gpt-6.2-sol#high]
 ```
 
 `reports: previous` on the step after a parallel block attaches every member's report. Parallel blocks can't nest.
@@ -87,7 +87,7 @@ A runner never translates a model it can't execute: an `anthropic/*` model on a 
         - parallel:
             - agent: quality-scorer
               name: score
-              models: [openai/gpt-6.1-sol#xhigh, openrouter/z-ai/glm-5.3#high]
+              models: [openai/gpt-6.2-sol#xhigh, openrouter/z-ai/glm-5.4#high]
               reports: none
               diff: true
         - agent: quality-score-report
@@ -123,11 +123,11 @@ steps:
   - parallel:
       - agent: security-reviewer
         name: security
-        models: [openrouter/deepseek/deepseek-v4.1-flash-1017#high, openai/gpt-6.1-sol#high]
+        models: [openrouter/deepseek/deepseek-v4.1-flash-1214#high, openai/gpt-6.2-sol#high]
         reports: [scope]
       - agent: hunter-reliability
         name: reliability
-        models: [openrouter/deepseek/deepseek-v4.1-flash-1017#high, openai/gpt-6.1-sol#high]
+        models: [openrouter/deepseek/deepseek-v4.1-flash-1214#high, openai/gpt-6.2-sol#high]
         reports: [scope]
   - agent: review-report
     name: report
@@ -159,7 +159,7 @@ steps:
         steps:
           - agent: quality-scorer
             name: score
-            models: [openai/gpt-6.1-sol#xhigh, openrouter/z-ai/glm-5.3#high]
+            models: [openai/gpt-6.2-sol#xhigh, openrouter/z-ai/glm-5.4#high]
             reports: none
             diff: true
           - agent: quality-score-report
@@ -204,7 +204,7 @@ steps:
     models:
       - openai/gpt-5.5#high                                # the step's runner: Codex
       - { runner: claude-code, model: anthropic/sonnet }
-      - { runner: opencode, model: openrouter/z-ai/glm-5.3#high }
+      - { runner: opencode, model: openrouter/z-ai/glm-5.4#high }
   - agent: review-report
     name: report
     runner: claude-code

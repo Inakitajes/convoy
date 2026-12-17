@@ -87,7 +87,7 @@ pipelines:
               - parallel:
                   - agent: quality-scorer
                     name: score
-                    models: [openrouter/x-ai/grok-4.6#high, openrouter/z-ai/glm-5.3#high]
+                    models: [openrouter/x-ai/grok-4.7#high, openrouter/z-ai/glm-5.4#high]
                     reports: none
                     prdHistory: true
               - agent: quality-score-report

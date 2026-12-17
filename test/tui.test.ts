@@ -1550,10 +1550,10 @@ describe("goal invocation tree", () => {
       // The counter denominator is the real phase total — seeded in-flight rows
       // included (here 0/5, before the seed it would be 0/4) — and no qualified
       // physical id leaks into the tree as a label. The fan-out members render
-      // with their model *and* variant (`grok-4.6#high`), not an anonymous id.
+      // with their model *and* variant (`grok-4.7#high`), not an anonymous id.
       expect(frame).toContain(`0/${phases.length}`)
-      expect(frame).toContain("grok-4.6#high")
-      expect(frame).toContain("glm-5.3#high")
+      expect(frame).toContain("grok-4.7#high")
+      expect(frame).toContain("glm-5.4#high")
       expect(frame).not.toContain("goal-measure-0-score__")
       expect(frame).not.toContain("goal-improve-1-")
     } finally {

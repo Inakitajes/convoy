@@ -433,7 +433,7 @@ describe("agent registry", () => {
     const design = registry.find((agent) => agent.name === "design-polisher")
     expect(design).toMatchObject({ model: "openai/gpt-5.5#xhigh", temperature: 0.5, readOnly: true, builtIn: true })
     // The built-in preference survives underneath the override.
-    expect(design?.defaultModel).toBe("openrouter/x-ai/grok-4.6#high")
+    expect(design?.defaultModel).toBe("openrouter/x-ai/grok-4.7#high")
 
     const custom = registry.find((agent) => agent.name === "api-reviewer")
     expect(custom).toMatchObject({ description: "Reviews APIs", readOnly: true, builtIn: false })
@@ -1146,7 +1146,7 @@ describe("default config init", () => {
     expect(body).toContain("# maxConcurrentAgents: 30")
     expect(body).toContain("# baseRef: main")
     expect(body).toContain("# pipeline: full-cycle")
-    expect(body).toContain("# branchNameModel: openrouter/deepseek/deepseek-v4.1-flash")
+    expect(body).toContain("# branchNameModel: openrouter/deepseek/deepseek-v4.1-flash-1214")
     expect(body).toContain("# hooks:")
     expect(body).toContain("#           command: gh pr create --fill")
     expect(body).toContain("# agents:")

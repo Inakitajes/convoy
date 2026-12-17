@@ -79,11 +79,11 @@ describe("built-in implement pipeline", () => {
         .map((step) => [step.name, step]),
     )
 
-    expect(byName.implementer).toMatchObject({ model: "openrouter/deepseek/deepseek-v4.1-flash", variant: "high" })
-    expect(byName.patterns).toMatchObject({ model: "openrouter/deepseek/deepseek-v4.1-flash", variant: "high" })
+    expect(byName.implementer).toMatchObject({ model: "openrouter/deepseek/deepseek-v4.1-flash-1214", variant: "high" })
+    expect(byName.patterns).toMatchObject({ model: "openrouter/deepseek/deepseek-v4.1-flash-1214", variant: "high" })
     expect(byName.security).toMatchObject({ model: "openrouter/z-ai/glm-5.3-flash", variant: "high" })
     expect(byName.design).toMatchObject({ model: "openrouter/z-ai/glm-5.3-flash", variant: "high" })
-    expect(byName.tests).toMatchObject({ model: "openrouter/deepseek/deepseek-v4.1-flash", variant: "high" })
+    expect(byName.tests).toMatchObject({ model: "openrouter/deepseek/deepseek-v4.1-flash-1214", variant: "high" })
   })
 
   test("advises only the implementation phase with Astra xhigh", () => {
@@ -93,7 +93,7 @@ describe("built-in implement pipeline", () => {
         .map((step) => [step.name, step]),
     )
 
-    expect(byName.implementer).toMatchObject({ advisor: "openai/gpt-6-astra", advisorVariant: "xhigh" })
+    expect(byName.implementer).toMatchObject({ advisor: "openai/gpt-6.3-astra", advisorVariant: "xhigh" })
     for (const name of ["patterns", "security", "design", "tests"]) {
       expect(byName[name]?.advisor).toBeUndefined()
     }
@@ -115,7 +115,7 @@ describe("built-in implement pipeline", () => {
         .map((step) => [step.name, step]),
     )
 
-    expect(byName.implementer).toMatchObject({ advisor: "openai/gpt-6-astra", advisorVariant: "xhigh" })
+    expect(byName.implementer).toMatchObject({ advisor: "openai/gpt-6.3-astra", advisorVariant: "xhigh" })
     for (const name of ["patterns", "security", "design", "tests"]) {
       expect(byName[name]?.advisor).toBeUndefined()
     }
@@ -134,7 +134,7 @@ describe("built-in implement pipeline", () => {
     const recap = byName["run-report"]
     expect(recap).toMatchObject({
       agentName: "run-reporter",
-      model: "openrouter/deepseek/deepseek-v4.1-flash",
+      model: "openrouter/deepseek/deepseek-v4.1-flash-1214",
       variant: "high",
       readOnly: true,
       inputDiff: false,
@@ -228,10 +228,10 @@ describe("default pipeline", () => {
         .steps.filter((step): step is AgentStep => step.type === "agent")
         .map((step) => [step.name, step]),
     )
-    expect(prefix.implementer).toMatchObject({ advisor: "openai/gpt-6-astra", advisorVariant: "xhigh" })
-    expect(prefix.design).toMatchObject({ advisor: "openai/gpt-6-astra", advisorVariant: "xhigh" })
+    expect(prefix.implementer).toMatchObject({ advisor: "openai/gpt-6.3-astra", advisorVariant: "xhigh" })
+    expect(prefix.design).toMatchObject({ advisor: "openai/gpt-6.3-astra", advisorVariant: "xhigh" })
     const [fix] = defaultPipeline().goalPlan!.improve.steps
-    expect(fix).toMatchObject({ advisor: "openai/gpt-6-astra", advisorVariant: "xhigh" })
+    expect(fix).toMatchObject({ advisor: "openai/gpt-6.3-astra", advisorVariant: "xhigh" })
   })
 
   test("uses DeepSeek for implementation and fixes, GLM Flash for security and design", () => {
@@ -240,13 +240,13 @@ describe("default pipeline", () => {
         .steps.filter((step): step is AgentStep => step.type === "agent")
         .map((step) => [step.name, step]),
     )
-    expect(prefix.implementer).toMatchObject({ model: "openrouter/deepseek/deepseek-v4.1-flash", variant: "high" })
-    expect(prefix.patterns).toMatchObject({ model: "openrouter/deepseek/deepseek-v4.1-flash", variant: "high" })
+    expect(prefix.implementer).toMatchObject({ model: "openrouter/deepseek/deepseek-v4.1-flash-1214", variant: "high" })
+    expect(prefix.patterns).toMatchObject({ model: "openrouter/deepseek/deepseek-v4.1-flash-1214", variant: "high" })
     expect(prefix.security).toMatchObject({ model: "openrouter/z-ai/glm-5.3-flash", variant: "high" })
     const consensus = defaultPipeline().goalPlan!.measure.steps.find((step) => step.name === "score-report")
-    expect(consensus).toMatchObject({ model: "openrouter/z-ai/glm-5.3", variant: "high", verify: true })
+    expect(consensus).toMatchObject({ model: "openrouter/z-ai/glm-5.4", variant: "high", verify: true })
     const [fix] = defaultPipeline().goalPlan!.improve.steps
-    expect(fix).toMatchObject({ model: "openrouter/deepseek/deepseek-v4.1-flash", variant: "high" })
+    expect(fix).toMatchObject({ model: "openrouter/deepseek/deepseek-v4.1-flash-1214", variant: "high" })
   })
 })
 
@@ -279,7 +279,7 @@ describe("built-in ship pipeline", () => {
   test("syncs the base in before anything reads the diff, so the review describes the merged result", () => {
     const [sync] = shipSteps()
 
-    expect(sync).toMatchObject({ agentName: "sync-with-base", model: "openrouter/deepseek/deepseek-v4.1-flash", variant: "high" })
+    expect(sync).toMatchObject({ agentName: "sync-with-base", model: "openrouter/deepseek/deepseek-v4.1-flash-1214", variant: "high" })
     // The merge writes to the repository: goal mode refuses a report-only
     // pipeline, so this step is also what makes ship goal-eligible.
     expect(sync?.readOnly).toBeFalsy()
@@ -292,7 +292,7 @@ describe("built-in ship pipeline", () => {
       const fan = shipSteps().filter((step) => step.stepName === base)
       expect(fan).toHaveLength(2)
       expect(fan.map((step) => step.model)).toEqual([
-        "openrouter/deepseek/deepseek-v4.1-flash",
+        "openrouter/deepseek/deepseek-v4.1-flash-1214",
         "openrouter/z-ai/glm-5.3-flash",
       ])
       expect(fan.every((step) => step.readOnly)).toBe(true)
@@ -303,12 +303,12 @@ describe("built-in ship pipeline", () => {
   test("triages adversarially, lets only the fixer write in the prefix, and recaps the run", () => {
     const byName = Object.fromEntries(shipSteps().map((step) => [step.name, step]))
 
-    expect(byName.triage).toMatchObject({ agentName: "review-adversary", model: "openrouter/z-ai/glm-5.3", variant: "high", readOnly: true })
+    expect(byName.triage).toMatchObject({ agentName: "review-adversary", model: "openrouter/z-ai/glm-5.4", variant: "high", readOnly: true })
     expect(byName.fixes).toMatchObject({
       agentName: "review-fixer",
-      model: "openrouter/deepseek/deepseek-v4.1-flash",
+      model: "openrouter/deepseek/deepseek-v4.1-flash-1214",
       variant: "high",
-      advisor: "openai/gpt-6-astra",
+      advisor: "openai/gpt-6.3-astra",
       advisorVariant: "xhigh",
     })
     expect(byName.fixes?.readOnly).toBeFalsy()
@@ -330,19 +330,19 @@ describe("built-in ship pipeline", () => {
     const [fix] = goal.improve.steps
 
     expect(goal.improve.steps.map((step) => step.name)).toEqual(["fix"])
-    expect(fix).toMatchObject({ agentName: "goal-fixer", model: "openrouter/deepseek/deepseek-v4.1-flash", variant: "high", inputDiff: true, prdHistory: true })
-    expect(fix?.advisor).toBe("openai/gpt-6-astra")
+    expect(fix).toMatchObject({ agentName: "goal-fixer", model: "openrouter/deepseek/deepseek-v4.1-flash-1214", variant: "high", inputDiff: true, prdHistory: true })
+    expect(fix?.advisor).toBe("openai/gpt-6.3-astra")
     expect(fix?.readOnly).toBeFalsy()
   })
 
-  test("fans the scorers across Grok 4.6 high + GLM 5.3 high as forced read-only", () => {
+  test("fans the scorers across Grok 4.7 high + GLM 5.4 high as forced read-only", () => {
     const goal = ship().goalPlan!
     const scorers = goal.measure.steps.filter((step) => step.stepName === "score")
 
     expect(scorers).toHaveLength(2)
     expect(scorers.map((step) => ({ model: step.model, variant: step.variant }))).toEqual([
-      { model: "openrouter/x-ai/grok-4.6", variant: "high" },
-      { model: "openrouter/z-ai/glm-5.3", variant: "high" },
+      { model: "openrouter/x-ai/grok-4.7", variant: "high" },
+      { model: "openrouter/z-ai/glm-5.4", variant: "high" },
     ])
     // Fanned out across models: already read-only, so no __ro and no bash.
     for (const step of scorers) {
@@ -363,15 +363,15 @@ describe("built-in ship pipeline", () => {
 
     expect(report).toMatchObject({
       agentName: "quality-score-report",
-      model: "openrouter/z-ai/glm-5.3",
+      model: "openrouter/z-ai/glm-5.4",
       variant: "high",
       readOnly: true,
       verify: true,
     })
     expect(report?.inputFiles).toEqual([
       "prd.md",
-      "reports/score__openrouter-x-ai-grok-4-6-high.md",
-      "reports/score__openrouter-z-ai-glm-5-3-high.md",
+      "reports/score__openrouter-x-ai-grok-4-7-high.md",
+      "reports/score__openrouter-z-ai-glm-5-4-high.md",
     ])
   })
 
@@ -413,18 +413,18 @@ describe("built-in review pipeline", () => {
     expect(scope?.agentName.endsWith("__ro")).toBe(false)
   })
 
-  test("scopes, runs the three audits fanned across DeepSeek 1017 and Sol, synthesizes a findings report, then scores", () => {
+  test("scopes, runs the three audits fanned across DeepSeek 1214 and Sol, synthesizes a findings report, then scores", () => {
     expect(stepNames(scored())).toEqual([
       "scope",
-      "clean-code__openrouter-deepseek-deepseek-v4-1-flash-1017-high",
-      "clean-code__openai-gpt-6-1-sol-high",
-      "security__openrouter-deepseek-deepseek-v4-1-flash-1017-high",
-      "security__openai-gpt-6-1-sol-high",
-      "bugs__openrouter-deepseek-deepseek-v4-1-flash-1017-high",
-      "bugs__openai-gpt-6-1-sol-high",
+      "clean-code__openrouter-deepseek-deepseek-v4-1-flash-1214-high",
+      "clean-code__openai-gpt-6-2-sol-high",
+      "security__openrouter-deepseek-deepseek-v4-1-flash-1214-high",
+      "security__openai-gpt-6-2-sol-high",
+      "bugs__openrouter-deepseek-deepseek-v4-1-flash-1214-high",
+      "bugs__openai-gpt-6-2-sol-high",
       "report",
-      "score__openai-gpt-6-1-sol-xhigh",
-      "score__openrouter-z-ai-glm-5-3-high",
+      "score__openai-gpt-6-2-sol-xhigh",
+      "score__openrouter-z-ai-glm-5-4-high",
       "score-report",
     ])
   })
@@ -435,12 +435,12 @@ describe("built-in review pipeline", () => {
     expect(findings?.inputFiles).toEqual([
       "prd.md",
       "reports/scope.md",
-      "reports/clean-code__openrouter-deepseek-deepseek-v4-1-flash-1017-high.md",
-      "reports/clean-code__openai-gpt-6-1-sol-high.md",
-      "reports/security__openrouter-deepseek-deepseek-v4-1-flash-1017-high.md",
-      "reports/security__openai-gpt-6-1-sol-high.md",
-      "reports/bugs__openrouter-deepseek-deepseek-v4-1-flash-1017-high.md",
-      "reports/bugs__openai-gpt-6-1-sol-high.md",
+      "reports/clean-code__openrouter-deepseek-deepseek-v4-1-flash-1214-high.md",
+      "reports/clean-code__openai-gpt-6-2-sol-high.md",
+      "reports/security__openrouter-deepseek-deepseek-v4-1-flash-1214-high.md",
+      "reports/security__openai-gpt-6-2-sol-high.md",
+      "reports/bugs__openrouter-deepseek-deepseek-v4-1-flash-1214-high.md",
+      "reports/bugs__openai-gpt-6-2-sol-high.md",
     ])
 
     const report = scored().steps.find((step): step is AgentStep => step.type === "agent" && step.name === "score-report")
@@ -449,15 +449,15 @@ describe("built-in review pipeline", () => {
     expect(report?.inputFiles).toEqual([
       "prd.md",
       "reports/scope.md",
-      "reports/clean-code__openrouter-deepseek-deepseek-v4-1-flash-1017-high.md",
-      "reports/clean-code__openai-gpt-6-1-sol-high.md",
-      "reports/security__openrouter-deepseek-deepseek-v4-1-flash-1017-high.md",
-      "reports/security__openai-gpt-6-1-sol-high.md",
-      "reports/bugs__openrouter-deepseek-deepseek-v4-1-flash-1017-high.md",
-      "reports/bugs__openai-gpt-6-1-sol-high.md",
+      "reports/clean-code__openrouter-deepseek-deepseek-v4-1-flash-1214-high.md",
+      "reports/clean-code__openai-gpt-6-2-sol-high.md",
+      "reports/security__openrouter-deepseek-deepseek-v4-1-flash-1214-high.md",
+      "reports/security__openai-gpt-6-2-sol-high.md",
+      "reports/bugs__openrouter-deepseek-deepseek-v4-1-flash-1214-high.md",
+      "reports/bugs__openai-gpt-6-2-sol-high.md",
       "reports/report.md",
-      "reports/score__openai-gpt-6-1-sol-xhigh.md",
-      "reports/score__openrouter-z-ai-glm-5-3-high.md",
+      "reports/score__openai-gpt-6-2-sol-xhigh.md",
+      "reports/score__openrouter-z-ai-glm-5-4-high.md",
     ])
   })
 })
@@ -526,36 +526,36 @@ describe("review model choices", () => {
     expect(scope).toMatchObject({ agentName: "review-scope", readOnly: true, verify: true })
   })
 
-  test("scopes, audits, and reports on DeepSeek 1017, and the scoring stays on GPT-6.1 Sol + GLM 5.3", () => {
+  test("scopes, audits, and reports on DeepSeek 1214, and the scoring stays on GPT-6.2 Sol + GLM 5.4", () => {
     const pipeline = review()
     expect(stepNames(pipeline)).toEqual([
       "scope",
-      "clean-code__openrouter-deepseek-deepseek-v4-1-flash-1017-high",
-      "clean-code__openai-gpt-6-1-sol-high",
-      "security__openrouter-deepseek-deepseek-v4-1-flash-1017-high",
-      "security__openai-gpt-6-1-sol-high",
-      "bugs__openrouter-deepseek-deepseek-v4-1-flash-1017-high",
-      "bugs__openai-gpt-6-1-sol-high",
+      "clean-code__openrouter-deepseek-deepseek-v4-1-flash-1214-high",
+      "clean-code__openai-gpt-6-2-sol-high",
+      "security__openrouter-deepseek-deepseek-v4-1-flash-1214-high",
+      "security__openai-gpt-6-2-sol-high",
+      "bugs__openrouter-deepseek-deepseek-v4-1-flash-1214-high",
+      "bugs__openai-gpt-6-2-sol-high",
       "report",
-      "score__openai-gpt-6-1-sol-xhigh",
-      "score__openrouter-z-ai-glm-5-3-high",
+      "score__openai-gpt-6-2-sol-xhigh",
+      "score__openrouter-z-ai-glm-5-4-high",
       "score-report",
     ])
 
     const byName = Object.fromEntries(
       pipeline.steps.filter((step): step is AgentStep => step.type === "agent").map((step) => [step.name, step]),
     )
-    expect(byName.scope?.model).toBe("openrouter/deepseek/deepseek-v4.1-flash-1017")
-    expect(byName.report?.model).toBe("openrouter/deepseek/deepseek-v4.1-flash-1017")
+    expect(byName.scope?.model).toBe("openrouter/deepseek/deepseek-v4.1-flash-1214")
+    expect(byName.report?.model).toBe("openrouter/deepseek/deepseek-v4.1-flash-1214")
     expect(byName.report?.inputFiles).toEqual([
       "prd.md",
       "reports/scope.md",
-      "reports/clean-code__openrouter-deepseek-deepseek-v4-1-flash-1017-high.md",
-      "reports/clean-code__openai-gpt-6-1-sol-high.md",
-      "reports/security__openrouter-deepseek-deepseek-v4-1-flash-1017-high.md",
-      "reports/security__openai-gpt-6-1-sol-high.md",
-      "reports/bugs__openrouter-deepseek-deepseek-v4-1-flash-1017-high.md",
-      "reports/bugs__openai-gpt-6-1-sol-high.md",
+      "reports/clean-code__openrouter-deepseek-deepseek-v4-1-flash-1214-high.md",
+      "reports/clean-code__openai-gpt-6-2-sol-high.md",
+      "reports/security__openrouter-deepseek-deepseek-v4-1-flash-1214-high.md",
+      "reports/security__openai-gpt-6-2-sol-high.md",
+      "reports/bugs__openrouter-deepseek-deepseek-v4-1-flash-1214-high.md",
+      "reports/bugs__openai-gpt-6-2-sol-high.md",
     ])
   })
 
@@ -573,7 +573,7 @@ describe("review model choices", () => {
 
   test("verifies the consensus on GLM", () => {
     const report = review().steps.find((step): step is AgentStep => step.type === "agent" && step.name === "score-report")
-    expect(report).toMatchObject({ agentName: "quality-score-report", model: "openrouter/z-ai/glm-5.3", variant: "high", readOnly: true, verify: true })
+    expect(report).toMatchObject({ agentName: "quality-score-report", model: "openrouter/z-ai/glm-5.4", variant: "high", readOnly: true, verify: true })
   })
 })
 
@@ -590,16 +590,16 @@ describe("built-in fixer pipeline", () => {
   test("carries every phase on Terra xhigh", () => {
     const byName = Object.fromEntries(fixer().map((step) => [step.name, step]))
 
-    expect(byName.reproduction).toMatchObject({ model: "openai/gpt-5.6-terra", variant: "xhigh" })
-    expect(byName.fixes).toMatchObject({ model: "openai/gpt-5.6-terra", variant: "xhigh" })
-    expect(byName.validation).toMatchObject({ model: "openai/gpt-5.6-terra", variant: "xhigh" })
+    expect(byName.reproduction).toMatchObject({ model: "openai/gpt-6.1-terra", variant: "xhigh" })
+    expect(byName.fixes).toMatchObject({ model: "openai/gpt-6.1-terra", variant: "xhigh" })
+    expect(byName.validation).toMatchObject({ model: "openai/gpt-6.1-terra", variant: "xhigh" })
   })
 
-  test("advises the writing phases with Astra 6 extra high and leaves validation unadvised", () => {
+  test("advises the writing phases with Astra 6.3 extra high and leaves validation unadvised", () => {
     const byName = Object.fromEntries(fixer().map((step) => [step.name, step]))
 
-    expect(byName.reproduction).toMatchObject({ advisor: "openai/gpt-6-astra", advisorVariant: "xhigh" })
-    expect(byName.fixes).toMatchObject({ advisor: "openai/gpt-6-astra", advisorVariant: "xhigh" })
+    expect(byName.reproduction).toMatchObject({ advisor: "openai/gpt-6.3-astra", advisorVariant: "xhigh" })
+    expect(byName.fixes).toMatchObject({ advisor: "openai/gpt-6.3-astra", advisorVariant: "xhigh" })
     expect(byName.validation?.advisor).toBeUndefined()
   })
 
@@ -647,16 +647,16 @@ describe("built-in hunter pipelines", () => {
     for (const track of new Set(tracks.map((step) => step.stepName))) {
       const models = tracks.filter((step) => step.stepName === track).map((step) => `${step.model}${step.variant ? `#${step.variant}` : ""}`)
       expect(models).toEqual([
-        "openai/gpt-5.6-terra#xhigh",
-        "openrouter/anthropic/claude-opus-5",
-        "openrouter/z-ai/glm-5.3#high",
-        "openrouter/moonshotai/kimi-k3",
-        "openrouter/x-ai/grok-4.6#high",
+        "openai/gpt-6.1-terra#xhigh",
+        "openrouter/anthropic/claude-opus-5.5",
+        "openrouter/z-ai/glm-5.4#high",
+        "openrouter/moonshotai/kimi-k3.1-pro",
+        "openrouter/x-ai/grok-4.7#high",
       ])
     }
 
     const report = agents.find((step) => step.stepName === "hunter-max-report")
-    expect(report).toMatchObject({ model: "openai/gpt-5.6-sol", variant: "xhigh" })
+    expect(report).toMatchObject({ model: "openai/gpt-6.2-sol", variant: "xhigh" })
     expect(report?.inputFiles.filter((file) => file.startsWith("reports/"))).toHaveLength(30)
   })
 
@@ -763,7 +763,7 @@ describe("pipeline resolution", () => {
     }
 
     const withoutDefault = agentSteps(spec)
-    expect(withoutDefault[1]).toMatchObject({ model: "openrouter/x-ai/grok-4.6", variant: "high" })
+    expect(withoutDefault[1]).toMatchObject({ model: "openrouter/x-ai/grok-4.7", variant: "high" })
 
     const [implementer, design, tests] = resolvePipeline({
       name: "test",

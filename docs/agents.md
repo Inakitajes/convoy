@@ -84,10 +84,10 @@ steps:
   - parallel:
       - agent: security-reviewer
         name: security
-        models: [openrouter/deepseek/deepseek-v4.1-flash-1017#high, openai/gpt-6.1-sol#high]
+        models: [openrouter/deepseek/deepseek-v4.1-flash-1214#high, openai/gpt-6.2-sol#high]
       - agent: hunter-reliability
         name: reliability
-        models: [openrouter/deepseek/deepseek-v4.1-flash-1017#high, openai/gpt-6.1-sol#high]
+        models: [openrouter/deepseek/deepseek-v4.1-flash-1214#high, openai/gpt-6.2-sol#high]
   - agent: review-report
     name: report
     reports: all

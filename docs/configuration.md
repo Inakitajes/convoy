@@ -21,12 +21,12 @@ A project can reshape convoy entirely from one file. Everything is optional — 
 version: 1
 
 defaults:
-  model: openai/gpt-5.6-terra#xhigh     # provider/model[#variant], used by steps with no model of their own
+  model: openai/gpt-6.1-terra#xhigh     # provider/model[#variant], used by steps with no model of their own
   baseRef: main                    # optional; auto-detected when unset (origin default branch, else main/master/develop/trunk, else current branch)
   pipeline: quick                  # pipeline used when -p/--pipeline is not given
   autoAcceptJudgeModel: anthropic/claude-haiku-4-5   # model for smart auto-accept (--smart); defaults to the run's model
-  branchNameModel: openrouter/deepseek/deepseek-v4.1-flash  # proposes worktree branch names (may look up referenced issues); you confirm the name
-  commitMessageModel: openai/gpt-5.6-luna     # writes the conventional commit message for automatic run compaction and close's squash-merge commit
+  branchNameModel: openrouter/deepseek/deepseek-v4.1-flash-1214  # proposes worktree branch names (may look up referenced issues); you confirm the name
+  commitMessageModel: openai/gpt-6-luna     # writes the conventional commit message for automatic run compaction and close's squash-merge commit
   worktree: true                   # force a new branch + worktree for every run; false always runs in the current tree. Unset decides per branch (isolate on a trunk, run in place on a branch)
   worktreeLocation: ~/dev/worktrees/{repo}/{branch}  # where isolated worktrees are created ({repo}/{branch} placeholders, ~ = home; the branch slug is appended when {branch} is missing). A marker line in the repo's AGENTS.md/README.md outranks this; default ~/.convoy/worktrees
   prdHistory: true                 # store each new run's git-ignored prompt under .convoy/prd-history; false disables writes and historical attachments
@@ -100,7 +100,7 @@ pipelines:
           - agent: clean-code
             models:                # fans this one step out across models, one read-only run per model
               - anthropic/claude-opus-5
-              - openai/gpt-5.6-terra#xhigh
+              - openai/gpt-6.1-terra#xhigh
       - agent: adversarial
         name: triage
         reports: all               # every parallel/fan-out report from above, in one attachment set
@@ -139,7 +139,7 @@ attachments:                       # attached to every step, like repeatable --f
 
 The rules:
 
-- **Precedence**: CLI flag > project config > global config > built-in default. Within a config, for OpenCode models specifically: step `model` > agent `model` > `defaults.model` > the agent's built-in preference (for example, Opus via OpenRouter for adversarial review and Grok for scoring; explicit pipeline models take precedence) > `openai/gpt-5.6-terra#xhigh`. `--model` overrides OpenCode steps only; scope it to a CLI runner as `--model codex/<model>` or `--model claude-code/<model>`, and Convoy names the steps an override did not reach at launch. A model is spelled the same on every runner (`openai/gpt-5.5`); the step's `runner` decides who executes it — see [Runners](runners.md#models-one-spelling-any-runner) for routes (`{ runner, model }`) and fan-outs that mix runners.
+- **Precedence**: CLI flag > project config > global config > built-in default. Within a config, for OpenCode models specifically: step `model` > agent `model` > `defaults.model` > the agent's built-in preference (for example, Opus via OpenRouter for adversarial review and Grok for scoring; explicit pipeline models take precedence) > `openai/gpt-6.1-terra#xhigh`. `--model` overrides OpenCode steps only; scope it to a CLI runner as `--model codex/<model>` or `--model claude-code/<model>`, and Convoy names the steps an override did not reach at launch. A model is spelled the same on every runner (`openai/gpt-5.5`); the step's `runner` decides who executes it — see [Runners](runners.md#models-one-spelling-any-runner) for routes (`{ runner, model }`) and fan-outs that mix runners.
 - **Conventions over wiring**: every agent step gets the PRD, the cumulative diff against the base branch (except the first step; opt out with `diff: false`), and the previous step's report (`reports: previous|all|none|[names]`). Its report lands at `reports/<step>.md`; writable steps commit repository changes as `convoy(<step>): …`, while read-only steps verify that the repository stayed unchanged.
 - **Aliases**: the built-in agents answer to their short names in steps — `patterns`, `security`, `design`, `tests`, `adversarial`, `run-report` — as well as their full names.
 - **Read-only agents**: set `agents.<name>.readOnly: true` to enforce audit-only behavior. Convoy disables the agent's write/edit/bash tools, denies edit/bash/task permissions, saves the phase report from the assistant response if the agent cannot write it directly, and checks the clean Git baseline before finalizing. If Git-visible files, HEAD, or the active branch change during the step, Convoy fails without committing or deleting anything; the changes stay intact for the user to inspect and resolve.

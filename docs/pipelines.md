@@ -17,18 +17,18 @@ PRD → implementer → patterns → security → design → tests → measure
                                                            └ fix┘
 ```
 
-All model IDs below are public provider IDs. The former local NAN models use their OpenRouter equivalents: `openrouter/deepseek/deepseek-v4.1-flash#high` and `openrouter/z-ai/glm-5.3-flash#high`. `review` pins the newer `openrouter/deepseek/deepseek-v4.1-flash-1017#high` snapshot and `openai/gpt-6.1-sol#high` for its audits.
+All model IDs below are public provider IDs. The former local NAN models use their OpenRouter equivalents: `openrouter/deepseek/deepseek-v4.1-flash-1214#high` and `openrouter/z-ai/glm-5.3-flash#high`. `review` pairs that DeepSeek snapshot with `openai/gpt-6.2-sol#high` for its audits.
 
 | Step | Model | Advisor |
 |---|---|---|
-| `implementer` | DeepSeek V4.1 Flash · high | GPT 6 Astra · xhigh |
-| `patterns` | DeepSeek V4.1 Flash · high | GLM 5.3 · high |
-| `security` | GLM 5.3 Flash · high | GLM 5.3 · high |
-| `design` | GLM 5.3 Flash · high | GPT 6 Astra · xhigh |
-| `tests` | DeepSeek V4.1 Flash · high | GLM 5.3 · high |
-| Goal: independent scorers | Grok 4.6 · high + GLM 5.3 · high | — |
-| Goal: verified consensus | GLM 5.3 · high | — |
-| Goal: targeted fixes | DeepSeek V4.1 Flash · high | GPT 6 Astra · xhigh |
+| `implementer` | DeepSeek V4.1 Flash · high | GPT 6.3 Astra · xhigh |
+| `patterns` | DeepSeek V4.1 Flash · high | GLM 5.4 · high |
+| `security` | GLM 5.3 Flash · high | GLM 5.4 · high |
+| `design` | GLM 5.3 Flash · high | GPT 6.3 Astra · xhigh |
+| `tests` | DeepSeek V4.1 Flash · high | GLM 5.4 · high |
+| Goal: independent scorers | Grok 4.7 · high + GLM 5.4 · high | — |
+| Goal: verified consensus | GLM 5.4 · high | — |
+| Goal: targeted fixes | DeepSeek V4.1 Flash · high | GPT 6.3 Astra · xhigh |
 
 The goal measures first, then fixes only reported gaps. It stops at **90/100**, after **five fix rounds**, or on the configured plateau limit (three rounds by default). A run that hits a limit can finish below the target; inspect its final score. Scorers read the original requirements and current diff without previous reports; the consensus reads only the current scorer reports and verifies their claims.
 
@@ -43,11 +43,11 @@ Select one with `-p/--pipeline`; no project config is needed. `full-cycle` is th
 | `full-cycle` | yes | Implement, audit, polish and test with the models above, then independently score and fix gaps up to five times to reach 90/100. |
 | `implement` | yes | DeepSeek V4.1 Flash implements with Astra xhigh advice. Patterns and tests use DeepSeek; security and design use GLM Flash. Those later steps run unadvised. Closes with a read-only DeepSeek recap at `reports/run-report.md`; no scoring loop. |
 | `ship` | yes | Sync with the base; scope and review the diff across DeepSeek and GLM Flash; report, adversarially triage and fix accepted findings with Astra advice; recap; then score with Grok and GLM, reconcile on GLM and fix gaps up to five times to reach 90/100. |
-| `review` | no | The report-only review: DeepSeek V4.1 Flash 1017 scopes and reports; clean-code, security and bug audits each run on DeepSeek 1017 and GPT-6.1 Sol. GPT-6.1 Sol xhigh and GLM 5.3 high score independently, then GLM verifies the consensus. Produces findings and a quality score. |
+| `review` | no | The report-only review: DeepSeek V4.1 Flash 1214 scopes and reports; clean-code, security and bug audits each run on DeepSeek 1214 and GPT-6.2 Sol. GPT-6.2 Sol xhigh and GLM 5.4 high score independently, then GLM verifies the consensus. Produces findings and a quality score. |
 | `claude-review` | no | Claude-only report: Sonnet scopes the diff, clean-code/security/bug audits fan out across Opus and Sonnet, and Opus synthesizes one prioritized findings report. Needs no OpenCode. |
 | `claude-full-cycle` | yes | Claude-only full cycle: Sonnet implements and fixes advised by Opus; audits and tests run on Sonnet; Opus and Sonnet score with a verified Opus consensus, fixing gaps up to five times to reach 90/100. Needs no OpenCode. |
 | `fixer` | yes | Prove supplied findings with regression tests, apply targeted fixes, then independently rerun the checks. Terra xhigh handles all three phases; Astra xhigh advises reproduction and fixes. |
-| `hunter` | no | The maximum-coverage audit: six specialty tracks each run on Terra, Opus via OpenRouter, GLM 5.3, Kimi K3 and Grok 4.6 (30 audits), followed by a Sol xhigh consensus. |
+| `hunter` | no | The maximum-coverage audit: six specialty tracks each run on Terra, Opus via OpenRouter, GLM 5.4, Kimi K3.1 Pro and Grok 4.7 (30 audits), followed by a Sol xhigh consensus. |
 
 `ship` needs permission to merge and resolve conflicts: configure `permissions.allow` for `git merge*`, `git add*`, and `git checkout --ours*` / `--theirs*`, or approve those operations when asked. Optional `hooks.pipelines.ship` can fetch the base before the run and call `convoy publish` afterwards. PR creation is not part of the built-in pipeline itself; a post-hook can require `CONVOY_GOAL_REACHED=true` before publishing.
 
@@ -71,10 +71,10 @@ steps:
   - parallel:
       - agent: bug-auditor
         name: bugs
-        models: [openrouter/deepseek/deepseek-v4.1-flash-1017#high, openai/gpt-6.1-sol#high]
+        models: [openrouter/deepseek/deepseek-v4.1-flash-1214#high, openai/gpt-6.2-sol#high]
       - agent: security-reviewer
         name: security
-        models: [openrouter/deepseek/deepseek-v4.1-flash-1017#high, openai/gpt-6.1-sol#high]
+        models: [openrouter/deepseek/deepseek-v4.1-flash-1214#high, openai/gpt-6.2-sol#high]
   - agent: review-report
     name: report
     reports: all
