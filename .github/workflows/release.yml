@@ -78,7 +78,7 @@ jobs:
 
   smoke-darwin:
     name: Smoke-test release binaries on Darwin ARM64
-    runs-on: macos-14
+    runs-on: macos-15
     permissions:
       contents: read
 
